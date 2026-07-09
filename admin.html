@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Admin Panel - Navya Roadlines</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #1e293b; transition: all 0.3s ease; }
+        .header { background: #0f172a; color: white; padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; flex-wrap: wrap; gap: 15px;}
+        .header h1 { margin: 0; font-size: 22px; }
+        
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: white; font-family: 'Poppins'; transition: 0.3s; white-space: nowrap; }
+        .btn-red { background: #ef4444; } .btn-red:hover { background: #dc2626; }
+        .btn-blue { background: #3b82f6; } .btn-blue:hover { background: #2563eb; }
+        .btn-green { background: #10b981; } .btn-green:hover { background: #059669; }
+        .btn-dark { background: #0f172a; } .btn-dark:hover { background: #1e293b; }
+        .btn-warning { background: #f59e0b; color: #000; } .btn-warning:hover { background: #d97706; }
+        .btn-purple { background: #8b5cf6; } .btn-purple:hover { background: #7c3aed; }
+        .btn-small { padding: 6px 12px; font-size: 12px; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { flex: 1; min-width: 150px; padding: 15px; background: #e2e8f0; color: #475569; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.3s; }
+        .tab-btn.active { background: #3b82f6; color: white; box-shadow: 0 4px 10px rgba(59,130,246,0.3); }
+
+        .tab-content { display: none; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.05); }
+        .tab-content.active { display: block; }
+
+        .grid-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
+        @media(max-width: 768px) { .grid-layout { grid-template-columns: 1fr; } }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+        input, select { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 14px; box-sizing: border-box; }
+        
+        .table-responsive { overflow-x: auto; width: 100%; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; min-width: 500px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f8fafc; color: #475569; }
+        
+        .upload-box { border: 2px dashed #3b82f6; padding: 40px; text-align: center; border-radius: 12px; background: #eff6ff; margin-bottom: 20px; }
+        .upload-box input { display: block; margin: 20px auto; width: 100%; max-width: 300px; }
+        .instruction-box { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; border-radius: 4px; font-size: 13px; margin-bottom: 20px; word-break: break-word; }
+
+        .action-bar { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; align-items: center; justify-content: space-between;}
+        .action-bar-left, .action-bar-right { display: flex; gap: 10px; flex-wrap: wrap; align-items: center;}
+        
+        /* Desktop Mode CSS */
+        body.desktop-view { min-width: 1200px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>⚙️ Central Admin Panel</h1>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-purple" id="desktopModeBtn" onclick="toggleDesktopMode()">🖥️ Desktop Mode: OFF</button>
+        <button class="btn btn-warning" onclick="window.location.href='billing.html'">🧾 Billing System</button>
+        <button class="btn btn-red" onclick="window.location.href='index.html'">🔙 Back to App</button>
+    </div>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" id="btnTab1" onclick="switchTab(1)">👥 Users</button>
+    <button class="tab-btn" id="btnTab2" onclick="switchTab(2)">🚂 Excel Rake Upload</button>
+    <button class="tab-btn" id="btnTab3" onclick="switchTab(3)">🏢 Parties</button>
+    <button class="tab-btn" id="btnTab4" onclick="switchTab(4)">🚛 Vehicles</button>
+    <button class="tab-btn" id="btnTab5" onclick="switchTab(5)">📍 Locations</button>
+</div>
+
+<div id="tab1" class="tab-content active">
+    <div class="grid-layout">
+        <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-top:0; color:#0f172a;">Add New User</h3>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="newUsername" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="text" id="newPassword" placeholder="Enter password">
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select id="newRole">
+                    <option value="Staff">Staff (Can create bills/bilties)</option>
+                    <option value="Admin">Admin (Full Access)</option>
+                </select>
+            </div>
+            <button class="btn btn-green" style="width:100%; padding:15px; font-size:16px;" onclick="addUser()" id="btnAddUser">➕ Create User</button>
+        </div>
+
+        <div>
+            <h3 style="margin-top:0; color:#0f172a;">Existing Users</h3>
+            <button class="btn btn-blue btn-small" style="margin-bottom:10px;" onclick="fetchUsers()">🔄 Refresh List</button>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Username</th><th>Role</th><th>Action</th></tr></thead>
+                    <tbody id="userTableBody">
+                        <tr><td colspan="3" style="text-align:center;">Loading users...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="tab2" class="tab-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin:0; color:#0f172a;">Bulk Rake/Batch Upload</h2>
+        <button class="btn btn-dark" onclick="downloadTemplate()">📥 Download Format</button>
+    </div>
+    
+    <div class="instruction-box">
+        <strong>⚠️ Excel File Format Rules:</strong><br>
+        Excel file ki pehli line me ye headings (Columns) hone chahiye:<br>
+        <span style="font-family:monospace; font-weight:bold; color:#b45309; display:block; margin-top:5px; background:rgba(0,0,0,0.05); padding:8px; border-radius:4px;">Date | Batch_No | Rake_No | Description | Pkgs | Pkg_Type | Weight | Invoice_No | EWay_Bill_No | Material_Value | Sender | Receiver | From | To</span>
+    </div>
+
+    <div class="upload-box">
+        <h3 style="margin:0; color:#1e40af;">Select Excel File (.xlsx)</h3>
+        <input type="file" id="excelFile" accept=".xlsx, .xls">
+        <button class="btn btn-blue" id="uploadBtn" onclick="processExcelUpload()" style="font-size:16px; padding:15px 30px; width:100%; max-width:300px;">📤 Upload & Save Data</button>
+    </div>
+</div>
+
+<div id="tab3" class="tab-content">
+    <div class="action-bar">
+        <div class="action-bar-left">
+            <h3 style="margin:0;">🏢 Party Management</h3>
+        </div>
+        <div class="action-bar-right">
+            <button class="btn btn-dark btn-small" onclick="downloadFormat('party')">📥 Download Format</button>
+            <input type="file" id="partyExcel" accept=".xlsx, .xls" style="width: auto; padding: 5px;">
+            <button class="btn btn-blue btn-small" onclick="importExcel('party')">📤 Import</button>
+            <button class="btn btn-green btn-small" onclick="exportData('party')">📊 Export to Excel</button>
+        </div>
+    </div>
+
+    <div class="grid-layout">
+        <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-top:0; color:#0f172a;" id="partyFormTitle">Add New Party</h3>
+            <input type="hidden" id="editPartyId">
+            <div class="form-group"><label>Party Name</label><input type="text" id="partyName" placeholder="Enter Party Name"></div>
+            <div class="form-group"><label>Address</label><input type="text" id="partyAddress" placeholder="Enter Address"></div>
+            <div class="form-group"><label>GST Number</label><input type="text" id="partyGst" placeholder="Enter GST Number"></div>
+            <div class="form-group"><label>Contact Number</label><input type="text" id="partyContact" placeholder="Enter Contact Number"></div>
+            <button class="btn btn-green" style="width:100%; padding:15px; font-size:16px;" onclick="saveParty()" id="btnSaveParty">💾 Save Party</button>
+            <button class="btn btn-warning" style="width:100%; padding:10px; font-size:14px; margin-top:10px; display:none;" onclick="cancelEdit('party')" id="btnCancelParty">❌ Cancel Edit</button>
+        </div>
+
+        <div>
+            <button class="btn btn-blue btn-small" style="margin-bottom:10px;" onclick="fetchData('party')">🔄 Refresh List</button>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Name</th><th>Address</th><th>GST</th><th>Contact</th><th>Action</th></tr></thead>
+                    <tbody id="partyTableBody"><tr><td colspan="5" style="text-align:center;">Loading parties...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="tab4" class="tab-content">
+    <div class="action-bar">
+        <div class="action-bar-left">
+            <h3 style="margin:0;">🚛 Vehicle Management</h3>
+        </div>
+        <div class="action-bar-right">
+            <button class="btn btn-dark btn-small" onclick="downloadFormat('vehicle')">📥 Download Format</button>
+            <input type="file" id="vehicleExcel" accept=".xlsx, .xls" style="width: auto; padding: 5px;">
+            <button class="btn btn-blue btn-small" onclick="importExcel('vehicle')">📤 Import</button>
+            <button class="btn btn-green btn-small" onclick="exportData('vehicle')">📊 Export to Excel</button>
+        </div>
+    </div>
+
+    <div class="grid-layout">
+        <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-top:0; color:#0f172a;" id="vehicleFormTitle">Add New Vehicle</h3>
+            <input type="hidden" id="editVehicleId">
+            <div class="form-group"><label>Vehicle Number</label><input type="text" id="vehicleNumber" placeholder="e.g. CG 04 AB 1234"></div>
+            <button class="btn btn-green" style="width:100%; padding:15px; font-size:16px;" onclick="saveVehicle()" id="btnSaveVehicle">💾 Save Vehicle</button>
+            <button class="btn btn-warning" style="width:100%; padding:10px; font-size:14px; margin-top:10px; display:none;" onclick="cancelEdit('vehicle')" id="btnCancelVehicle">❌ Cancel Edit</button>
+        </div>
+
+        <div>
+            <button class="btn btn-blue btn-small" style="margin-bottom:10px;" onclick="fetchData('vehicle')">🔄 Refresh List</button>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Vehicle Number</th><th>Action</th></tr></thead>
+                    <tbody id="vehicleTableBody"><tr><td colspan="2" style="text-align:center;">Loading vehicles...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="tab5" class="tab-content">
+    <div class="action-bar">
+        <div class="action-bar-left">
+            <h3 style="margin:0;">📍 Location Management</h3>
+        </div>
+        <div class="action-bar-right">
+            <button class="btn btn-dark btn-small" onclick="downloadFormat('location')">📥 Download Format</button>
+            <input type="file" id="locationExcel" accept=".xlsx, .xls" style="width: auto; padding: 5px;">
+            <button class="btn btn-blue btn-small" onclick="importExcel('location')">📤 Import</button>
+            <button class="btn btn-green btn-small" onclick="exportData('location')">📊 Export to Excel</button>
+        </div>
+    </div>
+
+    <div class="grid-layout">
+        <div style="background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-top:0; color:#0f172a;" id="locationFormTitle">Add New Location</h3>
+            <input type="hidden" id="editLocationId">
+            <div class="form-group"><label>Location Name</label><input type="text" id="locationName" placeholder="e.g. Raipur, Bilaspur"></div>
+            <button class="btn btn-green" style="width:100%; padding:15px; font-size:16px;" onclick="saveLocation()" id="btnSaveLocation">💾 Save Location</button>
+            <button class="btn btn-warning" style="width:100%; padding:10px; font-size:14px; margin-top:10px; display:none;" onclick="cancelEdit('location')" id="btnCancelLocation">❌ Cancel Edit</button>
+        </div>
+
+        <div>
+            <button class="btn btn-blue btn-small" style="margin-bottom:10px;" onclick="fetchData('location')">🔄 Refresh List</button>
+            <div class="table-responsive">
+                <table>
+                    <thead><tr><th>Location Name</th><th>Action</th></tr></thead>
+                    <tbody id="locationTableBody"><tr><td colspan="2" style="text-align:center;">Loading locations...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const GOOGLE_CLOUD_URL = "https://script.google.com/macros/s/AKfycbwT66ldxkVMwo9Jg25sX_Gqa6Ktj9oKjNWyCP1ZELgUS59HTKZ7KjjzIeL5aR4b4nxx8Q/exec";
+    let token = sessionStorage.getItem('harshAuthToken');
+    let role = sessionStorage.getItem('harshUserRole');
+    
+    // Arrays to hold data for Excel Export
+    let cachedParties = [];
+    let cachedVehicles = [];
+    let cachedLocations = [];
+
+    window.onload = () => {
+        toggleDesktopMode(true);
+        if(!token || role !== 'Admin') {
+            alert("🚨 Security Alert: You are not authorized to view the Admin Panel.");
+            window.location.href = 'index.html';
+        } else {
+            fetchUsers();
+            fetchData('party');
+            fetchData('vehicle');
+            fetchData('location');
+        }
+    };
+
+    // ==================== UI & TABS ====================
+    function toggleDesktopMode(init) {
+        let body = document.body;
+        let btn = document.getElementById('desktopModeBtn');
+        let viewport = document.querySelector('meta[name="viewport"]');
+        if (!viewport) { viewport = document.createElement('meta'); viewport.name = "viewport"; document.head.appendChild(viewport); }
+
+        let isDesktop = localStorage.getItem('harshAdminDesktopMode') === 'true';
+        if (!init) { isDesktop = !isDesktop; localStorage.setItem('harshAdminDesktopMode', isDesktop); }
+
+        if (isDesktop) {
+            body.classList.add('desktop-view');
+            if (btn) { btn.innerText = "🖥️ Desktop Mode: ON"; btn.classList.replace('btn-purple', 'btn-blue'); }
+            viewport.setAttribute('content', 'width=1200');
+        } else {
+            body.classList.remove('desktop-view');
+            if (btn) { btn.innerText = "🖥️ Desktop Mode: OFF"; btn.classList.replace('btn-blue', 'btn-purple'); }
+            viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes');
+        }
+    }
+
+    function switchTab(num) {
+        for(let i=1; i<=5; i++) {
+            if(document.getElementById('tab' + i)) document.getElementById('tab' + i).classList.remove('active');
+            if(document.getElementById('btnTab' + i)) document.getElementById('btnTab' + i).classList.remove('active');
+        }
+        document.getElementById('tab' + num).classList.add('active');
+        document.getElementById('btnTab' + num).classList.add('active');
+    }
+
+    // ==================== USER MANAGEMENT ====================
+    function fetchUsers() {
+        document.getElementById('userTableBody').innerHTML = `<tr><td colspan="3" style="text-align:center;">⏳ Fetching...</td></tr>`;
+        fetch(`${GOOGLE_CLOUD_URL}?action=getUsers&token=${token}`)
+        .then(res => res.json())
+        .then(data => {
+            if(data.error) return alert(data.error);
+            let html = "";
+            data.forEach(u => {
+                let badge = u.role === 'Admin' ? `<span style="background:#fee2e2; color:#dc2626; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold;">Admin</span>` : `<span style="background:#e0e7ff; color:#2563eb; padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold;">Staff</span>`;
+                let actionBtn = u.role === 'Admin' ? '<i>Restricted</i>' : `<button class="btn btn-red btn-small" onclick="deleteUser('${u.username}')">🗑️ Delete</button>`;
+                html += `<tr><td><strong>${u.username}</strong></td><td>${badge}</td><td>${actionBtn}</td></tr>`;
+            });
+            document.getElementById('userTableBody').innerHTML = html;
+        }).catch(err => { document.getElementById('userTableBody').innerHTML = `<tr><td colspan="3" style="text-align:center; color:red;">Error fetching users</td></tr>`; });
+    }
+
+    function addUser() {
+        let u = document.getElementById('newUsername').value.trim();
+        let p = document.getElementById('newPassword').value.trim();
+        let r = document.getElementById('newRole').value;
+        if(!u || !p) return alert("Please fill both Username and Password");
+
+        let btn = document.getElementById('btnAddUser'); btn.innerText = "⏳ Saving..."; btn.disabled = true;
+        fetch(GOOGLE_CLOUD_URL, { method: "POST", body: JSON.stringify({ action: "addUser", token: token, username: u, password: p, role: r }) })
+        .then(res => res.json()).then(res => {
+            alert(res.message);
+            if(res.status === 'success') { document.getElementById('newUsername').value = ""; document.getElementById('newPassword').value = ""; fetchUsers(); }
+            btn.innerText = "➕ Create User"; btn.disabled = false;
+        }).catch(err => { alert("Error adding user."); btn.innerText = "➕ Create User"; btn.disabled = false; });
+    }
+
+    function deleteUser(username) {
+        if(!confirm(`Are you sure you want to delete user: ${username}?`)) return;
+        fetch(GOOGLE_CLOUD_URL, { method: "POST", body: JSON.stringify({ action: "deleteUser", token: token, username: username }) })
+        .then(res => res.json()).then(res => { alert(res.message); if(res.status === 'success') fetchUsers(); }).catch(err => alert("Error deleting user."));
+    }
+
+    // ==================== FETCH DATA (PARTIES, VEHICLES, LOCATIONS) ====================
+    function fetchData(type) {
+        let tbody = document.getElementById(`${type}TableBody`);
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">⏳ Fetching ${type}s...</td></tr>`;
+        
+        // 🟢 FIX: Correctly handling 'Parties' spelling instead of 'Partys'
+        let actionName = type === 'party' ? 'Parties' : `${capitalize(type)}s`;
+
+        fetch(`${GOOGLE_CLOUD_URL}?action=get${actionName}&token=${token}`)
+        .then(res => res.json())
+        .then(data => {
+            if(data.error) { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red;">${data.error}</td></tr>`; return; }
+            let html = "";
+            if(data.length === 0) html = `<tr><td colspan="5" style="text-align:center;">No data found.</td></tr>`;
+            
+            if(type === 'party') {
+                cachedParties = data;
+                data.forEach((p, index) => {
+                    html += `<tr><td><strong>${p.name || ''}</strong></td><td>${p.address || ''}</td><td>${p.gst || ''}</td><td>${p.contact || ''}</td>
+                    <td><button class="btn btn-blue btn-small" onclick="editForm('party', ${index})">✏️</button> <button class="btn btn-red btn-small" onclick="deleteData('party', '${p.name || p.id}')">🗑️</button></td></tr>`;
+                });
+            } else if(type === 'vehicle') {
+                cachedVehicles = data;
+                data.forEach((v, index) => {
+                    html += `<tr><td><strong>${v.number || ''}</strong></td>
+                    <td><button class="btn btn-blue btn-small" onclick="editForm('vehicle', ${index})">✏️</button> <button class="btn btn-red btn-small" onclick="deleteData('vehicle', '${v.number || v.id}')">🗑️</button></td></tr>`;
+                });
+            } else if(type === 'location') {
+                cachedLocations = data;
+                data.forEach((l, index) => {
+                    html += `<tr><td><strong>${l.name || ''}</strong></td>
+                    <td><button class="btn btn-blue btn-small" onclick="editForm('location', ${index})">✏️</button> <button class="btn btn-red btn-small" onclick="deleteData('location', '${l.name || l.id}')">🗑️</button></td></tr>`;
+                });
+            }
+            tbody.innerHTML = html;
+        }).catch(err => { tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red;">Error fetching data.</td></tr>`; });
+    }
+
+    // ==================== SAVE / EDIT DATA ====================
+    function saveParty() {
+        let id = document.getElementById('editPartyId').value;
+        let data = {
+            name: document.getElementById('partyName').value.trim(),
+            address: document.getElementById('partyAddress').value.trim(),
+            gst: document.getElementById('partyGst').value.trim(),
+            contact: document.getElementById('partyContact').value.trim()
+        };
+        if(!data.name) return alert("Party Name is required!");
+        sendSaveRequest('party', data, id);
+    }
+
+    function saveVehicle() {
+        let id = document.getElementById('editVehicleId').value;
+        let data = { number: document.getElementById('vehicleNumber').value.trim() };
+        if(!data.number) return alert("Vehicle Number is required!");
+        sendSaveRequest('vehicle', data, id);
+    }
+
+    function saveLocation() {
+        let id = document.getElementById('editLocationId').value;
+        let data = { name: document.getElementById('locationName').value.trim() };
+        if(!data.name) return alert("Location Name is required!");
+        sendSaveRequest('location', data, id);
+    }
+
+    function sendSaveRequest(type, dataObj, id) {
+        let btn = document.getElementById(`btnSave${capitalize(type)}`); 
+        btn.innerText = "⏳ Saving..."; btn.disabled = true;
+        
+        let action = id ? `update${capitalize(type)}` : `add${capitalize(type)}`;
+        let payload = { action: action, token: token, id: id, data: dataObj };
+
+        fetch(GOOGLE_CLOUD_URL, { method: "POST", body: JSON.stringify(payload) })
+        .then(res => res.json()).then(res => {
+            alert(res.message);
+            cancelEdit(type); fetchData(type);
+            btn.innerText = `💾 Save ${capitalize(type)}`; btn.disabled = false;
+        }).catch(err => { alert("Error saving data."); btn.innerText = `💾 Save ${capitalize(type)}`; btn.disabled = false; });
+    }
+
+    // ==================== FORM HELPERS ====================
+    function editForm(type, index) {
+        document.getElementById(`${type}FormTitle`).innerText = `Edit ${capitalize(type)}`;
+        document.getElementById(`btnCancel${capitalize(type)}`).style.display = 'block';
+        
+        if(type === 'party') {
+            let p = cachedParties[index];
+            document.getElementById('editPartyId').value = p.name || p.id; // Using name as ID for simplicity
+            document.getElementById('partyName').value = p.name || '';
+            document.getElementById('partyAddress').value = p.address || '';
+            document.getElementById('partyGst').value = p.gst || '';
+            document.getElementById('partyContact').value = p.contact || '';
+        } else if(type === 'vehicle') {
+            let v = cachedVehicles[index];
+            document.getElementById('editVehicleId').value = v.number || v.id;
+            document.getElementById('vehicleNumber').value = v.number || '';
+        } else if(type === 'location') {
+            let l = cachedLocations[index];
+            document.getElementById('editLocationId').value = l.name || l.id;
+            document.getElementById('locationName').value = l.name || '';
+        }
+    }
+
+    function cancelEdit(type) {
+        document.getElementById(`${type}FormTitle`).innerText = `Add New ${capitalize(type)}`;
+        document.getElementById(`btnCancel${capitalize(type)}`).style.display = 'none';
+        document.getElementById(`edit${capitalize(type)}Id`).value = "";
+        
+        if(type === 'party') { document.getElementById('partyName').value=""; document.getElementById('partyAddress').value=""; document.getElementById('partyGst').value=""; document.getElementById('partyContact').value=""; }
+        else if(type === 'vehicle') { document.getElementById('vehicleNumber').value=""; }
+        else if(type === 'location') { document.getElementById('locationName').value=""; }
+    }
+
+    function deleteData(type, id) {
+        if(!confirm(`Are you sure you want to delete this ${type}?`)) return;
+        fetch(GOOGLE_CLOUD_URL, { method: "POST", body: JSON.stringify({ action: `delete${capitalize(type)}`, token: token, id: id }) })
+        .then(res => res.json()).then(res => { alert(res.message); fetchData(type); }).catch(err => alert("Error deleting."));
+    }
+
+    // ==================== EXCEL IMPORT & EXPORT (PARTIES, VEHICLES, LOCATIONS) ====================
+    function downloadFormat(type) {
+        let headers = [];
+        if(type === 'party') headers = ["Name", "Address", "GST_Number", "Contact_Number"];
+        if(type === 'vehicle') headers = ["Vehicle_Number"];
+        if(type === 'location') headers = ["Location_Name"];
+
+        const ws = XLSX.utils.aoa_to_sheet([headers]);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Format");
+        XLSX.writeFile(wb, `${capitalize(type)}_Upload_Format.xlsx`);
+    }
+
+    function exportData(type) {
+        let dataToExport = [];
+        if(type === 'party') dataToExport = cachedParties.map(p => ({ Name: p.name, Address: p.address, GST_Number: p.gst, Contact_Number: p.contact }));
+        if(type === 'vehicle') dataToExport = cachedVehicles.map(v => ({ Vehicle_Number: v.number }));
+        if(type === 'location') dataToExport = cachedLocations.map(l => ({ Location_Name: l.name }));
+
+        if(dataToExport.length === 0) return alert("No data available to export.");
+
+        const ws = XLSX.utils.json_to_sheet(dataToExport);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "ExportData");
+        XLSX.writeFile(wb, `${capitalize(type)}_Exported_Data.xlsx`);
+    }
+
+    function importExcel(type) {
+        const fileInput = document.getElementById(`${type}Excel`);
+        if (!fileInput.files.length) return alert("Please select an Excel file first!");
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            try {
+                const data = e.target.result;
+                const workbook = XLSX.read(data, { type: 'binary' });
+                const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], {defval: ""});
+                if(jsonData.length === 0) return alert("Excel file is empty!");
+
+                let formattedData = [];
+                if(type === 'party') {
+                    formattedData = jsonData.map(r => ({ name: r.Name||"", address: r.Address||"", gst: r.GST_Number||r.GST||"", contact: r.Contact_Number||r.Contact||"" })).filter(i => i.name !== "");
+                } else if (type === 'vehicle') {
+                    formattedData = jsonData.map(r => ({ number: r.Vehicle_Number||r.Vehicle||"" })).filter(i => i.number !== "");
+                } else if (type === 'location') {
+                    formattedData = jsonData.map(r => ({ name: r.Location_Name||r.Location||"" })).filter(i => i.name !== "");
+                }
+
+                if(formattedData.length === 0) return alert("No valid rows found. Please check columns.");
+
+                // 🟢 FIX: Correctly handling 'Parties' spelling for upload
+                let actionName = type === 'party' ? 'Parties' : `${capitalize(type)}s`;
+
+                fetch(GOOGLE_CLOUD_URL, { method: "POST", body: JSON.stringify({ action: `upload${actionName}`, token: token, data: formattedData }) })
+                .then(res => res.json()).then(res => { alert(res.message); fileInput.value = ""; fetchData(type); })
+                .catch(err => alert("Upload Failed"));
+            } catch (error) { alert("Error reading Excel file!"); }
+        };
+        reader.readAsBinaryString(file);
+    }
+
+    // ==================== OLD RAKE EXCEL UPLOAD ====================
+    function downloadTemplate() {
+        const headers = ["Date", "Batch_No", "Rake_No", "Description", "Pkgs", "Pkg_Type", "Weight", "Invoice_No", "EWay_Bill_No", "Material_Value", "Sender", "Receiver", "From", "To"];
+        const ws = XLSX.utils.aoa_to_sheet([headers]);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Upload_Format");
+        XLSX.writeFile(wb, "Navya_Rake_Upload_Format.xlsx");
+    }
+
+    function processExcelUpload() {
+        const fileInput = document.getElementById('excelFile');
+        if (!fileInput.files.length) return alert("Please select an Excel file first!");
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        let btn = document.getElementById('uploadBtn');
+        btn.innerText = "⏳ Reading Excel..."; btn.disabled = true;
+
+        reader.onload = function(e) {
+            try {
+                const data = e.target.result;
+                const workbook = XLSX.read(data, { type: 'binary' });
+                const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], {defval: ""});
+
+                if(jsonData.length === 0) { alert("Excel file is empty!"); btn.innerText = "📤 Upload & Save Data"; btn.disabled = false; return; }
+                btn.innerText = "☁️ Pushing to Cloud...";
+
+                let rakeItems = jsonData.map(row => ({
+                    Date: row["Date"] || row["Upload Date"] || "", 
+                    Rake_No: row["Rake_No"] || row["Rake No"] || "",
+                    Pkgs: row["Pkgs"] || row["Packages"] || "",
+                    Pkg_Type: row["Pkg_Type"] || row["Packaging Type"] || "",
+                    Description: row["Description"] || row["Goods Description"] || "",
+                    Weight: row["Weight"] || "",
+                    Invoice_No: row["Invoice_No"] || row["Invoice No"] || "",
+                    EWay_Bill_No: row["EWay_Bill_No"] || row["E-Way Bill"] || "",
+                    Batch_No: row["Batch_No"] || row["Batch No"] || "",
+                    Material_Value: row["Material_Value"] || row["Material Value"] || "",
+                    Sender: row["Sender"] || "",     
+                    Receiver: row["Receiver"] || "", 
+                    From_Loc: row["From"] || "",     
+                    To_Loc: row["To"] || ""          
+                })).filter(item => item.Batch_No !== "");
+
+                if(rakeItems.length === 0) { alert("No valid rows found. Please ensure 'Batch_No' column exists and has data."); btn.innerText = "📤 Upload & Save Data"; btn.disabled = false; return; }
+
+                fetch(GOOGLE_CLOUD_URL, { method: "POST", body: JSON.stringify({ action: "uploadRakeData", token: token, rakeItems: rakeItems }) })
+                .then(res => res.json()).then(res => { alert(res.message); fileInput.value = ""; btn.innerText = "📤 Upload & Save Data"; btn.disabled = false; })
+                .catch(err => { alert("Upload Failed: " + err); btn.innerText = "📤 Upload & Save Data"; btn.disabled = false; });
+            } catch (error) { alert("Error reading Excel file!"); btn.innerText = "📤 Upload & Save Data"; btn.disabled = false; }
+        };
+        reader.readAsBinaryString(file);
+    }
+
+    // Helper Utility
+    function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Navya Roadlines - Pro Billing System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #1e3a8a; --primary-hover: #172554; --bg-color: #f8fafc; --card-bg: #ffffff;
+            --text-main: #0f172a; --border: #cbd5e1; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+            --print-font: 12px;
+            --print-pad: 8px;
+            --print-scale: 1;
+        }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-color); color: var(--text-main); margin: 0; padding: 20px; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--primary); color: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(30, 58, 138, 0.2); flex-wrap: wrap; gap: 10px; }
+        .header h2 { margin: 0; font-size: 20px; letter-spacing: 1px; }
+
+        .tab-container { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab-btn { flex: 1; min-width: 200px; padding: 15px; background: #e2e8f0; color: #475569; border: 2px solid transparent; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .tab-btn:hover { background: #cbd5e1; }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 6px 15px rgba(30, 58, 138, 0.3); border-color: var(--primary); }
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.04); border: 1px solid var(--border); margin-bottom: 25px; }
+        .section-title { font-size: 16px; font-weight: 800; color: var(--primary); margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #334155; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 15px; border: 1.5px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 14px; box-sizing: border-box; transition: 0.3s; background: #f8fafc; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+
+        .btn { padding: 12px 20px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(1px); }
+        .btn-green { background: var(--success); } .btn-green:hover { background: #059669; }
+        .btn-red { background: var(--danger); } .btn-red:hover { background: #dc2626; }
+        .btn-orange { background: var(--warning); color: #000; } .btn-orange:hover { background: #d97706; color: #fff; }
+        .btn-purple { background: #6b21a8; color: #fff; } .btn-purple:hover { background: #581c87; }
+        .btn-excel { background: #107c41; color: #fff; } .btn-excel:hover { background: #0e6334; }
+
+        .autocomplete-wrapper { position: relative; width: 100%; }
+        .autocomplete-items { position: absolute; border: 1px solid var(--border); border-bottom: none; border-top: none; z-index: 99; top: 100%; left: 0; right: 0; border-radius: 0 0 8px 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow-y: auto; max-height: 200px; background: #fff; }
+        .autocomplete-items div { padding: 10px; cursor: pointer; background-color: #fff; border-bottom: 1px solid var(--border); font-size: 13px; color: #333; }
+        .autocomplete-items div:hover { background-color: var(--primary); color: #ffffff; }
+        .autocomplete-active { background-color: var(--primary) !important; color: #ffffff !important; }
+
+        .invoice-box { background: #fff; padding: 40px; border: 1px solid #e2e8f0; max-width: 1100px; margin: auto; font-family: Arial, sans-serif; color: #000; display: none; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .inv-header { display: flex; justify-content: space-between; border-bottom: 3px solid #000; padding-bottom: 20px; margin-bottom: 20px; }
+        .inv-company h1 { margin: 0 0 5px 0; font-size: 32px; color: var(--primary); font-weight: 900; letter-spacing: 1px; }
+        .inv-company p { margin: 3px 0; font-size: 13px; color: #333; }
+        .inv-meta { text-align: right; }
+        .inv-meta h2 { margin: 0 0 10px 0; font-size: 24px; color: #000; font-weight: 800; background: #f1f5f9; display: inline-block; padding: 5px 15px; border: 1px solid #cbd5e1; }
+        .inv-meta table { width: auto; float: right; border-collapse: collapse; margin-top: 10px; }
+        .inv-meta th, .inv-meta td { border: 1px solid #cbd5e1; padding: 6px 12px; font-size: 13px; text-align: left; }
+        .inv-meta th { background: #f8fafc; color: #475569; }
+
+        .inv-parties { display: flex; justify-content: space-between; margin-bottom: 20px; gap: 20px; }
+        .billed-to { border: 1px solid #cbd5e1; padding: 15px; flex: 1; border-radius: 8px; background: #f8fafc; }
+        .billed-to h3 { margin: 0 0 10px 0; font-size: 14px; background: var(--primary); color: white; padding: 6px 10px; border-radius: 4px; text-transform: uppercase; }
+        .billed-to p { margin: 5px 0; font-size: 14px; color: #1e293b; }
+
+        .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; table-layout: auto; word-wrap: break-word; min-width: 800px; }
+        .inv-table th, .inv-table td { border: 1px solid #cbd5e1; padding: var(--print-pad); font-size: var(--print-font); }
+        .inv-table th { background: var(--primary); color: white; font-weight: 600; text-align: center; }
+        .inv-table tbody tr:hover { background-color: #f1f5f9; }
+
+        .billed-row-highlight { background-color: #fee2e2 !important; }
+        .text-right { text-align: right !important; }
+        .text-center { text-align: center !important; }
+
+        .edit-input { width: 100%; padding: 4px; font-size: inherit; border: 1px solid #94a3b8; text-align: right; border-radius: 4px; box-sizing: border-box; }
+        .edit-input:focus { border-color: var(--primary); outline: none; }
+        .header-edit-input { border: 1px dashed #94a3b8; padding: 4px 8px; font-size: 13px; font-family: inherit; background: #f8fafc; font-weight: bold; width: 100%; box-sizing: border-box; border-radius: 4px; }
+        .header-edit-input:focus { border: 1px solid var(--primary); background: #fff; outline: none; }
+
+        body.desktop-view { min-width: 1200px; overflow-x: auto; }
+        body.desktop-view .header, body.desktop-view .card, body.desktop-view .invoice-box { max-width: 1150px; margin-left: auto; margin-right: auto; }
+        body.desktop-view .grid-4 { grid-template-columns: repeat(3, 1fr) !important; }
+
+        .inv-summary-container { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+        .bank-details { width: 35%; border: 1px solid #cbd5e1; padding: 15px; border-radius: 8px; font-size: 13px; background: #f8fafc; }
+        .bank-details strong { display: block; margin-bottom: 8px; color: var(--primary); font-size: 14px; border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; }
+        
+        .qr-container { width: 15%; display: flex; align-items: center; justify-content: center; }
+        
+        .summary-table { width: 45%; border-collapse: collapse; }
+        .summary-table th, .summary-table td { border: 1px solid #cbd5e1; padding: 10px; font-size: 14px; }
+        .summary-table th { text-align: left; background: #f8fafc; color: #475569; }
+        .total-row { font-weight: 800; font-size: 18px; background: #e0f2fe !important; color: var(--primary); }
+        .auth-sign { text-align: right; margin-top: 50px; font-size: 14px; font-weight: bold; color: #0f172a; }
+
+        .setup-panel { background: #f1f5f9; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #cbd5e1; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .setup-panel input[type="range"] { accent-color: var(--primary); cursor: pointer; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box;}
+        .modal-content { background: #fff; width: 100%; max-width: 600px; border-radius: 12px; padding: 25px; box-shadow: 0 15px 50px rgba(0,0,0,0.3); position: relative; animation: fadeIn 0.3s ease; max-height: 90vh; overflow-y: auto; }
+
+        @media screen and (max-width: 768px) {
+            .inv-header { flex-direction: column; text-align: center; }
+            .inv-meta { text-align: center; margin-top: 15px; }
+            .inv-meta table { float: none; margin: 10px auto; width: 100%; }
+            .inv-summary-container { flex-direction: column; align-items: center; }
+            .bank-details, .summary-table { width: 100%; }
+            .qr-container { width: 100%; margin: 15px 0; }
+            .invoice-box { padding: 15px; }
+            #biltyModalBody { grid-template-columns: 1fr !important; }
+        }
+
+        @media screen { .show-on-print { display: none !important; } }
+
+        @media print {
+            @page { margin: 10mm; size: auto; }
+            body { background: white; margin: 0; padding: 0; }
+            .header, .tab-container, .tab-content, .setup-panel, .no-print, #login-view { display: none !important; }
+            
+            .invoice-box { 
+                display: block !important;
+                position: relative !important; 
+                width: 100% !important; 
+                max-width: none !important; 
+                border: none !important; 
+                box-shadow: none !important; 
+                padding: 0 !important; 
+                margin: 0 !important; 
+                transform: scale(var(--print-scale)); 
+                transform-origin: top left;
+            }
+
+            .inv-header, .inv-summary-container, .inv-parties { display: flex !important; flex-direction: row !important; align-items: flex-start !important; text-align: left !important; }
+            .inv-company { width: 50% !important; }
+            .inv-meta { width: 50% !important; text-align: right !important; }
+            .inv-meta table { float: right !important; width: auto !important; }
+            .bank-details { width: 35% !important; }
+            .qr-container { width: 15% !important; }
+            .summary-table { width: 45% !important; }
+            
+            .table-responsive { overflow: visible !important; }
+            .inv-table { table-layout: auto !important; width: 100% !important; min-width: 0 !important; }
+            .inv-table th, .inv-table td { word-wrap: break-word !important; white-space: normal !important; }
+            
+            .edit-input { border: none !important; background: transparent !important; color: #000 !important; width: auto; padding: 0; -webkit-appearance: none; font-weight: bold; text-align: right; }
+            select { border: none; appearance: none; background: transparent; font-weight: bold; }
+            
+            .hide-on-print, .no-print-row { display: none !important; }
+            .show-on-print { display: inline !important; }
+            .billed-row-highlight { background-color: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-view" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-color); z-index: 999999; display: flex; justify-content: center; align-items: center; transition: 0.3s; padding: 20px; box-sizing: border-box;">
+    <div class="card" style="max-width: 400px; width: 100%; text-align: center; border-top: 5px solid var(--primary); padding: 40px 30px;">
+        <h2 style="font-size: 24px; margin-bottom: 5px; color: var(--primary); margin-top:0;">BILLING LOGIN</h2>
+        <p style="font-size: 12px; color: #64748b; margin-bottom: 30px;">Enter credentials to access the Pro Billing System.</p>
+        
+        <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+            <label style="color: #475569;">USERNAME</label>
+            <input type="text" id="loginUser" placeholder="Enter Username">
+        </div>
+        
+        <div class="form-group" style="text-align: left; margin-bottom: 25px;">
+            <label style="color: #475569;">PASSWORD</label>
+            <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key === 'Enter') performLogin()">
+        </div>
+        
+        <p id="loginErrorMsg" style="color: var(--danger); font-size: 13px; display: none; font-weight: bold; background: #fee2e2; padding: 10px; border-radius: 8px; margin-bottom: 15px;">❌ Invalid Username or Password</p>
+        
+        <button class="btn" onclick="performLogin()" id="btnLoginBtn" style="width: 100%; padding: 15px; font-size: 16px;">Secure Login 🔒</button>
+    </div>
+</div>
+
+<div id="biltyModal" class="modal-overlay">
+    <div class="modal-content">
+        <button onclick="document.getElementById('biltyModal').style.display='none'" style="position:absolute; top:15px; right:15px; background:var(--danger); color:#fff; border:none; border-radius:5px; padding:8px 12px; cursor:pointer; font-weight:bold;">✖ Close</button>
+        <h2 style="margin-top:0; color:var(--primary); border-bottom:2px solid #e2e8f0; padding-bottom:10px;">🚚 Bilty / Trip Preview</h2>
+        <div id="biltyModalBody" style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; font-size:14px; margin-top:20px; color:#334155;">
+        </div>
+    </div>
+</div>
+
+<div class="header no-print">
+    <h2>🧾 NAVYA ROADLINES - PRO BILLING</h2>
+    <div style="display:flex; gap:10px; flex-wrap: wrap;">
+        <button class="btn btn-purple" id="desktopModeBtn" onclick="toggleDesktopMode()">🖥️ Desktop Mode</button>
+        <button class="btn btn-red" onclick="window.location.href='index.html'">🔙 Back to App</button>
+        <button class="btn btn-red" style="background:#dc2626;" onclick="logoutUser()">🚪 Logout</button>
+    </div>
+</div>
+
+<div class="tab-container no-print">
+    <button class="tab-btn active" id="tabBtnCreate" onclick="switchTab('create')">➕ Create / Edit Invoice</button>
+    <button class="tab-btn" id="tabBtnView" onclick="switchTab('view')">📜 View / Manage Invoices</button>
+</div>
+
+<div id="tabCreate" class="tab-content active">
+    <div class="card no-print">
+        <div class="section-title">1. Search Trips & Party Details</div>
+        
+        <div class="grid-4">
+            <div class="form-group"><label>From Date</label><input type="date" id="searchFromDate" onchange="populateEditInvoiceDropdown()"></div>
+            <div class="form-group"><label>To Date</label><input type="date" id="searchToDate" onchange="populateEditInvoiceDropdown()"></div>
+            
+            <div class="form-group">
+                <label>Search Party Name</label>
+                <div style="display:flex; gap:8px;">
+                    <div class="autocomplete-wrapper" style="flex:1;">
+                        <input type="text" id="searchParty" placeholder="Type or Select Party" oninput="autoFillPartyDetails()" onchange="autoFillPartyDetails()" autocomplete="off">
+                    </div>
+                    <button class="btn btn-orange" style="padding: 0 12px; font-size: 13px;" onclick="generateBill(true)" title="Fetch only 'To Be Billed' Trips">Fetch T.B.B</button>
+                </div>
+            </div>
+            
+            <div class="form-group"><label>Rake No. (Optional)</label><input type="text" id="searchRake" placeholder="Enter Rake No"></div>
+            <div class="form-group"><label>Party GSTIN</label><input type="text" id="formBilledGst" placeholder="E.g. 22AAAAA0000A1Z5"></div>
+            <div class="form-group"><label>Party Address</label><input type="text" id="formBilledAddress" placeholder="Full billing address"></div>
+            
+            <div class="form-group">
+                <label>Apply GST %</label>
+                <select id="formGstRate" onchange="syncGstRates('form')">
+                    <option value="0">0%</option>
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18">18%</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label style="color:var(--danger);">Open Existing Invoice (Based on Dates)</label>
+                <div style="display:flex; gap:10px; flex-wrap: wrap;">
+                    <select id="editInvoiceSelect" style="flex:1; min-width:200px;">
+                        <option value="">Select Invoice</option>
+                    </select>
+                    <button class="btn btn-green" style="padding: 10px 15px;" onclick="viewSelectedInvoiceFromDropdown()" title="Only View Invoice">👁️ View</button>
+                    <button class="btn btn-purple" style="padding: 10px 15px;" onclick="openSelectedInvoiceFromDropdown()" title="Edit Invoice Trips">✏️ Edit</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap;">
+            <button class="btn btn-red" style="flex: 1; min-width: 150px; font-size: 16px; padding: 15px;" onclick="resetCreateForm()">🔄 Reset Fields</button>
+            <button class="btn" id="generateBtn" style="flex: 3; min-width: 250px; font-size: 16px; padding: 15px;" onclick="generateBill()">🔍 Fetch Trips & Generate Bill</button>
+        </div>
+    </div>
+</div>
+
+<div id="tabView" class="tab-content">
+    <div class="card no-print">
+        <div class="grid-4">
+            <div class="form-group">
+                <label>Search (Inv No / Party)</label>
+                <div class="autocomplete-wrapper">
+                    <input type="text" id="viewSearchQuery" placeholder="Type Inv No or Party..." autocomplete="off">
+                </div>
+            </div>
+            <div class="form-group"><label>From Date</label><input type="date" id="viewFromDate"></div>
+            <div class="form-group"><label>To Date</label><input type="date" id="viewToDate"></div>
+            <div class="form-group"><label>&nbsp;</label><button class="btn" id="searchInvBtn" style="width: 100%;" onclick="fetchSavedInvoices()">🔍 Search Invoices</button></div>
+        </div>
+        
+        <div class="table-responsive" style="margin-top: 20px;">
+            <table class="inv-table">
+                <thead><tr><th>Invoice No</th><th>Date</th><th>Billed To</th><th>Trips</th><th>Grand Total</th><th>Actions</th></tr></thead>
+                <tbody id="savedInvoicesList"><tr><td colspan="6" class="text-center" style="padding:30px; color:#64748b;">Click search to load invoices</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="invoice-box" id="invoiceDocument">
+    <div class="no-print" style="display:flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 15px; flex-wrap: wrap; gap:10px;">
+        <h3 style="margin:0; color:var(--primary);">📄 Document Preview</h3>
+        <button class="btn btn-red" onclick="closeInvoicePreview()">✖ Close Preview</button>
+    </div>
+
+    <div class="no-print setup-panel">
+        <strong style="color:var(--primary);">⚙️ Complete Page Setup:</strong>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <label style="font-size: 13px; font-weight: bold; color: #334155;">Font Size (<span id="lblFont">12px</span>)</label>
+            <input type="range" min="8" max="16" value="12" oninput="changePrintSetup('font', this.value)">
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <label style="font-size: 13px; font-weight: bold; color: #334155;">Row Spacing (<span id="lblPad">8px</span>)</label>
+            <input type="range" min="2" max="15" value="8" oninput="changePrintSetup('pad', this.value)">
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <label style="font-size: 13px; font-weight: bold; color: #334155;">Print Scale (<span id="lblScale">100%</span>)</label>
+            <input type="range" min="50" max="100" value="100" oninput="changePrintSetup('scale', this.value)">
+        </div>
+        <button class="btn btn-purple" style="padding: 6px 15px; font-size: 12px;" onclick="resetPrintSetup()">↺ Reset Fit</button>
+        <button class="btn btn-excel" style="padding: 6px 15px; font-size: 12px; margin-left:auto;" onclick="exportToExcel()">📊 Export Excel</button>
+    </div>
+
+    <div class="inv-header">
+        <div class="inv-company">
+            <h1>NAVYA ROADLINES</h1>
+            <p><strong>Head Office:</strong> GROUND FLOOR, KABIR NAGAR, RAIPUR (C.G)</p>
+            <p><strong>Contact:</strong> 8930558898, 7089336666 | <strong>Email:</strong> navyaroadlines55@gmail.com</p>
+            <p><strong>GSTIN:</strong> 22GAZPD3133C1ZZ</p>
+        </div>
+        <div class="inv-meta">
+            <h2>TAX INVOICE</h2>
+            <table>
+                <tr>
+                    <th>Invoice No.</th>
+                    <td>
+                        <input type="text" id="prInvNo" class="header-edit-input hide-on-print" oninput="document.getElementById('printInvNo').innerText = this.value" placeholder="Auto Gen">
+                        <span class="show-on-print" id="printInvNo" style="font-weight:bold;"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Date</th>
+                    <td>
+                        <input type="date" id="prInvDate" class="header-edit-input hide-on-print" onchange="updatePrintDate(this.value)">
+                        <span class="show-on-print" id="printInvDate"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <th>Rake No.</th>
+                    <td>
+                        <input type="text" id="prRake" class="header-edit-input hide-on-print" oninput="document.getElementById('printRake').innerText = this.value" placeholder="Enter Rake No">
+                        <span class="show-on-print" id="printRake"></span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="inv-parties">
+        <div class="billed-to">
+            <h3>Billed To</h3>
+            <!-- EDITABLE PARTY FIELDS IN PREVIEW -->
+            <div class="autocomplete-wrapper hide-on-print" style="margin-bottom: 8px;">
+                <input type="text" id="prPartyNameInput" class="header-edit-input" placeholder="Search / Type Party Name" oninput="syncPreviewParty()" autocomplete="off" style="font-size: 16px; color: var(--primary);">
+            </div>
+            <p class="show-on-print"><strong id="prPartyName" style="font-size: 16px; color: var(--primary);"></strong></p>
+            
+            <div class="hide-on-print" style="margin-bottom: 8px;">
+                <input type="text" id="prPartyAddressInput" class="header-edit-input" placeholder="Party Address" oninput="syncPreviewParty(true)">
+            </div>
+            <p class="show-on-print" id="prPartyAddress"></p>
+            
+            <div class="hide-on-print" style="margin-top: 10px;">
+                <strong>GSTIN:</strong> <input type="text" id="prPartyGstInput" class="header-edit-input" placeholder="GSTIN" style="width: auto; display: inline-block;" oninput="syncPreviewParty(true)">
+            </div>
+            <p class="show-on-print" style="margin-top: 10px;"><strong>GSTIN:</strong> <span id="prPartyGst"></span></p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="inv-table" id="exportTableTarget">
+            <colgroup>
+                <col class="hide-on-print" style="width: 5%;"> <col style="width: 5%;">  <col style="width: 10%;"> <col style="width: 14%;"> <col style="width: 14%;"> <col style="width: 25%;"> <col style="width: 7%;">  <col style="width: 6%;">  <col style="width: 6%;">  <col style="width: 8%;">  </colgroup>
+            <thead>
+            <tr>
+                <th class="hide-on-print" id="colSelect">Inc?</th>
+                <th>S.No</th>
+                <th>Date</th>
+                <th>LR/Bilty No</th>
+                <th>Vehicle No</th>
+                <th>Route (From - To)</th>
+                <th class="text-right">A.Wt</th>
+                <th class="text-right" style="background: #0284c7;">C.Wt</th>
+                <th class="text-right" style="background: #0284c7;">Rate</th>
+                <th class="text-right">Amt(₹)</th>
+            </tr>
+            </thead>
+            <tbody id="invTableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="inv-summary-container">
+        <div class="bank-details">
+            <strong>Bank Details:</strong>
+            <p>Bank Name: State Bank of India</p>
+            <p>Account Name: Navya Roadlines</p>
+            <p>Account No: 30000000000</p>
+            <p>IFSC Code: SBIN0001234</p>
+        </div>
+        
+        <div class="qr-container">
+            <img id="invoiceQRCode" src="" alt="QR Code" style="width: 150px; height: 150px; display: none; border:1px solid #cbd5e1; padding:5px; border-radius:8px;">
+        </div>
+
+        <table class="summary-table">
+            <tr><th>Selected Trips</th><td class="text-right" id="sumTrips" style="font-weight:bold;">0</td></tr>
+            <tr><th>Total Weight</th><td class="text-right"><span id="sumWeight" style="font-weight:bold;">0</span> T</td></tr>
+            <tr><th>Sub Total</th><td class="text-right">₹ <span id="sumSubTotal">0.00</span></td></tr>
+            
+            <tr>
+                <th>Add GST: 
+                    <select id="billGstRate" onchange="syncGstRates('bill')" class="edit-input no-print" style="width:60px; display:inline-block; margin-left:10px; text-align: left;">
+                        <option value="0">0%</option>
+                        <option value="5">5%</option>
+                        <option value="12">12%</option>
+                        <option value="18">18%</option>
+                    </select>
+                    <span id="viewGstRate" class="no-print" style="display:none; margin-left:10px; font-weight:bold;">0%</span>
+                    <span class="show-on-print" id="printGstRate" style="margin-left:5px;">0%</span>
+                </th>
+                <td class="text-right">₹ <span id="sumGst">0.00</span></td>
+            </tr>
+            
+            <tr class="total-row"><th>GRAND TOTAL</th><td class="text-right">₹ <span id="sumGrandTotal">0.00</span></td></tr>
+        </table>
+    </div>
+
+    <div class="auth-sign">For NAVYA ROADLINES<br><br><br><p style="color:#64748b;">Authorized Signatory</p></div>
+
+    <div class="no-print" style="margin-top: 40px; text-align: center; background: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <button class="btn btn-green" id="savePrintBtn" style="font-size: 16px; padding: 12px 25px;" onclick="saveAndPrintBill()">💾 Save & 🖨️ Print</button>
+        <button class="btn btn-primary" id="onlyPrintBtn" style="font-size: 16px; padding: 12px 25px; display:none;" onclick="window.print()">🖨️ Print Document</button>
+    </div>
+</div>
+
+<script>
+    const GOOGLE_CLOUD_URL = "https://script.google.com/macros/s/AKfycbwT66ldxkVMwo9Jg25sX_Gqa6Ktj9oKjNWyCP1ZELgUS59HTKZ7KjjzIeL5aR4b4nxx8Q/exec";
+
+    let currentInvoiceData = [];
+    let allPartiesData = [];
+    let globalPartiesNames = [];
+    let globalSavedInvoices = [];
+    let globalInvoiceNumbers = [];
+    let isPreviewMode = false;
+    
+    let globalEditingInvoiceNo = ""; 
+    let globalEditingInvoiceDate = ""; 
+
+    function performLogin() {
+        let u = document.getElementById('loginUser').value.trim();
+        let p = document.getElementById('loginPass').value.trim();
+        let btn = document.getElementById('btnLoginBtn');
+        let err = document.getElementById('loginErrorMsg');
+        
+        if (!u || !p) return alert("Please enter both username and password!");
+        
+        btn.innerText = "⏳ Verifying..."; 
+        btn.disabled = true; 
+        err.style.display = 'none';
+
+        fetch(`${GOOGLE_CLOUD_URL}?action=login&user=${encodeURIComponent(u)}&pass=${encodeURIComponent(p)}`)
+        .then(res => res.json())
+        .then(data => {
+            btn.innerText = "Secure Login 🔒"; 
+            btn.disabled = false;
+            if (data.success) {
+                sessionStorage.setItem('harshAuthToken', data.token);
+                document.getElementById('login-view').style.display = 'none';
+                loadInitialData();
+            } else {
+                err.style.display = 'block';
+            }
+        }).catch(e => {
+            btn.innerText = "Secure Login 🔒"; 
+            btn.disabled = false;
+            alert("❌ Network Error during login!");
+        });
+    }
+
+    function logoutUser() {
+        sessionStorage.removeItem('harshAuthToken'); 
+        window.location.reload();
+    }
+
+    window.onload = () => {
+        toggleDesktopMode(true);
+        let today = new Date(); let offset = today.getTimezoneOffset() * 60000;
+        let localISOTime = (new Date(today - offset)).toISOString().split('T')[0];
+
+        document.getElementById('searchFromDate').value = localISOTime;
+        document.getElementById('searchToDate').value = localISOTime;
+
+        let firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        document.getElementById('viewFromDate').value = (new Date(firstDay - offset)).toISOString().split('T')[0];
+        document.getElementById('viewToDate').value = localISOTime;
+
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        if(token) {
+            document.getElementById('login-view').style.display = 'none';
+            loadInitialData();
+        } else {
+            document.getElementById('login-view').style.display = 'flex';
+        }
+    };
+
+    function loadInitialData() {
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        fetch(`${GOOGLE_CLOUD_URL}?action=getInitData&token=${token}`).then(res => res.json()).then(data => {
+            if(data.error && data.error.includes("Unauthorized")) return logoutUser();
+            allPartiesData = data.parties;
+            globalPartiesNames = data.parties.map(p => p[0]).filter(Boolean);
+            
+            autocomplete(document.getElementById("searchParty"), globalPartiesNames);
+            autocomplete(document.getElementById("prPartyNameInput"), globalPartiesNames);
+            
+            fetchSavedInvoicesSilent();
+        }).catch(err => {
+            alert("Error loading initial data!");
+        });
+    }
+
+    function changePrintSetup(type, val) {
+        if(type === 'font') {
+            document.getElementById('lblFont').innerText = val + "px";
+            document.documentElement.style.setProperty('--print-font', val + "px");
+        } else if (type === 'pad') {
+            document.getElementById('lblPad').innerText = val + "px";
+            document.documentElement.style.setProperty('--print-pad', val + "px");
+        } else if (type === 'scale') {
+            document.getElementById('lblScale').innerText = val + "%";
+            document.documentElement.style.setProperty('--print-scale', val / 100);
+        }
+    }
+
+    function resetPrintSetup() {
+        document.querySelector("input[min='8']").value = 12;
+        document.querySelector("input[min='2']").value = 8;
+        document.querySelector("input[min='50']").value = 100;
+        changePrintSetup('font', 12);
+        changePrintSetup('pad', 8);
+        changePrintSetup('scale', 100);
+    }
+
+    function getLocalDateString(isoString) {
+        let d = new Date(isoString);
+        let offset = d.getTimezoneOffset() * 60000;
+        return new Date(d.getTime() - offset).toISOString().split('T')[0];
+    }
+
+    function updatePrintDate(val) {
+        if(val) {
+            let parts = val.split('-');
+            document.getElementById('printInvDate').innerText = `${parts[2]}/${parts[1]}/${parts[0]}`;
+        } else {
+            document.getElementById('printInvDate').innerText = "";
+        }
+    }
+
+    function toggleDesktopMode(init) {
+        let body = document.body;
+        let btn = document.getElementById('desktopModeBtn');
+        let viewport = document.querySelector('meta[name="viewport"]');
+        if (!viewport) { viewport = document.createElement('meta'); viewport.name = "viewport"; document.head.appendChild(viewport); }
+
+        let isDesktop = localStorage.getItem('harshDesktopMode') === 'true';
+        if (!init) { isDesktop = !isDesktop; localStorage.setItem('harshDesktopMode', isDesktop); }
+
+        if (isDesktop) {
+            body.classList.add('desktop-view');
+            if (btn) { btn.innerText = "🖥️ Desktop Mode: ON"; btn.classList.replace('btn-purple', 'btn-blue'); }
+            viewport.setAttribute('content', 'width=1200');
+        } else {
+            body.classList.remove('desktop-view');
+            if (btn) { btn.innerText = "🖥️ Desktop Mode: OFF"; btn.classList.replace('btn-blue', 'btn-purple'); }
+            viewport.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes');
+        }
+    }
+
+    function resetCreateForm() {
+        if(!confirm("Are you sure you want to clear all fields?")) return;
+        let today = new Date(); let offset = today.getTimezoneOffset() * 60000;
+        let localISOTime = (new Date(today - offset)).toISOString().split('T')[0];
+
+        document.getElementById('searchFromDate').value = localISOTime;
+        document.getElementById('searchToDate').value = localISOTime;
+        document.getElementById('searchParty').value = "";
+        document.getElementById('searchRake').value = "";
+        document.getElementById('formBilledGst').value = "";
+        document.getElementById('formBilledAddress').value = "";
+        document.getElementById('formGstRate').value = "0";
+        document.getElementById('editInvoiceSelect').value = "";
+        
+        document.getElementById('invoiceDocument').style.display = 'none';
+        globalEditingInvoiceNo = "";
+        globalEditingInvoiceDate = "";
+
+        populateEditInvoiceDropdown();
+    }
+
+    function exportToExcel() {
+        let printInv = document.getElementById('prInvNo').value || 'Draft';
+        let printDate = document.getElementById('printInvDate').innerText;
+        
+        let partyName = document.getElementById('prPartyNameInput').value || 'CASH / TO BILL';
+        let partyAddress = document.getElementById('prPartyAddressInput').value || 'N/A';
+        let partyGst = document.getElementById('prPartyGstInput').value || 'N/A';
+        let rakeNo = document.getElementById('printRake').innerText;
+        
+        let tripsTable = document.getElementById('exportTableTarget').cloneNode(true);
+        
+        let hiddenRows = tripsTable.querySelectorAll('.no-print-row');
+        hiddenRows.forEach(el => el.remove());
+
+        let selects = tripsTable.querySelectorAll('.hide-on-print');
+        selects.forEach(el => el.remove());
+        
+        tripsTable.querySelectorAll('input').forEach(inp => { 
+            inp.insertAdjacentText('afterend', inp.value); 
+            inp.remove(); 
+        });
+
+        tripsTable.querySelectorAll('a').forEach(a => {
+            a.insertAdjacentText('afterend', a.innerText);
+            a.remove();
+        });
+        
+        let sumTrips = document.getElementById('sumTrips').innerText;
+        let sumWt = document.getElementById('sumWeight').innerText;
+        let subTotal = document.getElementById('sumSubTotal').innerText;
+        let gstRate = document.getElementById('printGstRate').innerText;
+        let gstAmt = document.getElementById('sumGst').innerText;
+        let grandTotal = document.getElementById('sumGrandTotal').innerText;
+
+        let tableHTML = `
+            <table border="1" style="border-collapse:collapse; width:100%; text-align:center; font-family:Arial; font-size:13px;">
+                <tr><td colspan="9" style="font-size:24px; font-weight:bold; background-color:#1e3a8a; color:white;">NAVYA ROADLINES</td></tr>
+                <tr><td colspan="9">Head Office: GROUND FLOOR, KABIR NAGAR, RAIPUR (C.G)</td></tr>
+                <tr><td colspan="9">Contact: 8930558898, 7089336666 | Email: navyaroadlines55@gmail.com | GSTIN: 22GAZPD3133C1ZZ</td></tr>
+                <tr><td colspan="9" style="font-size:16px; font-weight:bold; background-color:#f1f5f9;">TAX INVOICE</td></tr>
+                <tr>
+                    <td colspan="5" style="text-align:left; vertical-align:top; padding:10px;">
+                        <b>Billed To:</b><br>${partyName}<br>${partyAddress}<br><b>GSTIN:</b> ${partyGst}
+                    </td>
+                    <td colspan="4" style="text-align:right; vertical-align:top; padding:10px;">
+                        <b>Invoice No:</b> ${printInv}<br><b>Date:</b> ${printDate}<br><b>Rake No:</b> ${rakeNo}
+                    </td>
+                </tr>
+                ${tripsTable.innerHTML}
+                <tr><td colspan="9"></td></tr>
+                <tr>
+                    <td colspan="5" style="text-align:left; vertical-align:top; padding:10px;">
+                        <b>Bank Details:</b><br>State Bank of India<br>Navya Roadlines<br>A/C: 30000000000<br>IFSC: SBIN0001234
+                    </td>
+                    <td colspan="4" style="padding:0;">
+                        <table border="1" style="width:100%; border-collapse:collapse;">
+                            <tr><th style="text-align:left; padding:5px; background-color:#f8fafc;">Total Trips</th><td style="padding:5px;">${sumTrips}</td></tr>
+                            <tr><th style="text-align:left; padding:5px; background-color:#f8fafc;">Total Weight</th><td style="padding:5px;">${sumWt} T</td></tr>
+                            <tr><th style="text-align:left; padding:5px; background-color:#f8fafc;">Sub Total</th><td style="padding:5px;">Rs ${subTotal}</td></tr>
+                            <tr><th style="text-align:left; padding:5px; background-color:#f8fafc;">Add GST (${gstRate})</th><td style="padding:5px;">Rs ${gstAmt}</td></tr>
+                            <tr><th style="text-align:left; padding:5px; background-color:#e0f2fe; color:#1e3a8a; font-weight:bold;">GRAND TOTAL</th><td style="padding:5px; font-weight:bold;">Rs ${grandTotal}</td></tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        `;
+
+        let html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>${tableHTML}</body></html>`;
+        let blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+        let url = URL.createObjectURL(blob);
+        let a = document.createElement('a');
+        a.href = url;
+        a.download = `Invoice_${printInv.replace(/\//g, '_')}.xls`;
+        a.click();
+    }
+
+    function generateFinancialYearInvoiceNumberStr() {
+        let d = new Date();
+        let year = d.getFullYear();
+        let month = d.getMonth() + 1; 
+        
+        let fyStart, fyEnd;
+        if (month >= 4) { fyStart = year; fyEnd = year + 1; }
+        else { fyStart = year - 1; fyEnd = year; }
+        
+        let prefix = `NRL/${fyStart.toString().slice(-2)}-${fyEnd.toString().slice(-2)}/`;
+        let maxNum = 0;
+
+        globalSavedInvoices.forEach(inv => {
+            if (inv.Invoice_No && String(inv.Invoice_No).startsWith(prefix)) {
+                let numPart = parseInt(String(inv.Invoice_No).replace(prefix, ''));
+                if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart;
+            }
+        });
+
+        let nextNumStr = String(maxNum + 1).padStart(3, '0');
+        return prefix + nextNumStr;
+    }
+
+    function syncGstRates(source) {
+        if(source === 'form') {
+            document.getElementById('billGstRate').value = document.getElementById('formGstRate').value;
+        } else {
+            document.getElementById('formGstRate').value = document.getElementById('billGstRate').value;
+        }
+        if(document.getElementById('invoiceDocument').style.display === 'block') {
+            updateTotals();
+        }
+    }
+
+    function autoFillPartyDetails() {
+        let selectedParty = document.getElementById('searchParty').value.trim().toUpperCase();
+        if(!selectedParty) return;
+
+        let partyInfo = allPartiesData.find(p => String(p[0]).trim().toUpperCase() === selectedParty);
+        
+        if (partyInfo) {
+            let address = partyInfo[1] ? String(partyInfo[1]).trim() : "";
+            let gst = partyInfo[2] ? String(partyInfo[2]).trim() : "";
+            document.getElementById('formBilledAddress').value = address;
+            document.getElementById('formBilledGst').value = gst;
+        }
+    }
+    
+    function syncPreviewParty(onlyText = false) {
+        if(!onlyText) {
+            let selectedParty = document.getElementById('prPartyNameInput').value.trim().toUpperCase();
+            let partyInfo = allPartiesData.find(p => String(p[0]).trim().toUpperCase() === selectedParty);
+            if (partyInfo) {
+                document.getElementById('prPartyAddressInput').value = partyInfo[1] ? String(partyInfo[1]).trim() : "";
+                document.getElementById('prPartyGstInput').value = partyInfo[2] ? String(partyInfo[2]).trim() : "";
+            }
+        }
+        
+        document.getElementById('prPartyName').innerText = document.getElementById('prPartyNameInput').value || "CASH / TO BILL";
+        document.getElementById('prPartyAddress').innerText = document.getElementById('prPartyAddressInput').value || "N/A";
+        document.getElementById('prPartyGst').innerText = document.getElementById('prPartyGstInput').value || "N/A";
+        
+        updateTotals(); 
+    }
+
+    function openBiltyPreview(i) {
+        let r = currentInvoiceData[i];
+        let formattedDate = getLocalDateString(r.Date).split('-').reverse().join('/');
+        let statusHtml = r.Bill_No 
+            ? `<span style='color:var(--danger); font-weight:bold; background:#fee2e2; padding:3px 8px; border-radius:4px;'>🔒 Billed in: ${r.Bill_No}</span>` 
+            : `<span style='color:var(--success); font-weight:bold; background:#dcfce7; padding:3px 8px; border-radius:4px;'>✅ Unbilled</span>`;
+            
+        let modalHtml = `
+            <div><strong>LR/Bilty No:</strong> <span style="color:var(--primary); font-weight:bold;">${r.Bilty_No}</span></div>
+            <div><strong>Date:</strong> ${formattedDate}</div>
+            <div><strong>Vehicle No:</strong> ${r.Truck_No}</div>
+            <div><strong>Route:</strong> ${r.From_Loc} ➔ ${r.To_Loc}</div>
+            <div><strong>Sender Name:</strong> ${r.Sender_Name || 'N/A'}</div>
+            <div><strong>Receiver Name:</strong> ${r.Receiver_Name || 'N/A'}</div>
+            <div><strong>Paid By:</strong> ${r.Paid_By || 'N/A'}</div>
+            <div><strong>Rake No:</strong> ${r.Rake_No || 'N/A'}</div>
+            <div><strong>Actual Weight:</strong> ${r.actualWeight} Ton</div>
+            <div><strong>Charge Weight:</strong> ${r.chargeWeight} Ton</div>
+            <div><strong>Freight Rate:</strong> ₹ ${r.rate}</div>
+            <div><strong>Total Freight:</strong> ₹ ${(r.chargeWeight * r.rate).toFixed(2)}</div>
+            <div style="grid-column: 1 / -1; margin-top:10px; border-top:1px dashed #cbd5e1; padding-top:10px;">
+                <strong>Current Status:</strong> ${statusHtml}
+            </div>
+        `;
+        document.getElementById('biltyModalBody').innerHTML = modalHtml;
+        document.getElementById('biltyModal').style.display = 'flex';
+    }
+
+    function autocomplete(inp, arr) {
+        let currentFocus;
+        inp.addEventListener("input", function(e) {
+            let a, b, i, val = this.value;
+            closeAllLists();
+            if (!val) { return false;}
+            currentFocus = -1;
+            a = document.createElement("DIV");
+            a.setAttribute("id", this.id + "autocomplete-list");
+            a.setAttribute("class", "autocomplete-items");
+            this.parentNode.appendChild(a);
+
+            let count = 0;
+            let upperVal = val.toUpperCase();
+            for (i = 0; i < arr.length; i++) {
+                let textToCheck = typeof arr[i] === 'object' ? String(arr[i][0]) : String(arr[i]);
+                if (textToCheck.toUpperCase().includes(upperVal)) {
+                    let matchIndex = textToCheck.toUpperCase().indexOf(upperVal);
+                    b = document.createElement("DIV");
+                    b.innerHTML = textToCheck.substring(0, matchIndex);
+                    b.innerHTML += "<strong style='color:var(--primary);'>" + textToCheck.substring(matchIndex, matchIndex + val.length) + "</strong>";
+                    b.innerHTML += textToCheck.substring(matchIndex + val.length);
+                    b.innerHTML += "<input type='hidden' value='" + textToCheck + "'>";
+                    b.addEventListener("click", function(e) {
+                        inp.value = this.getElementsByTagName("input")[0].value;
+                        closeAllLists();
+                        if(inp.id === 'searchParty') autoFillPartyDetails();
+                        if(inp.id === 'prPartyNameInput') syncPreviewParty(); 
+                    });
+                    a.appendChild(b);
+                    count++;
+                    if(count > 15) break;
+                }
+            }
+        });
+        inp.addEventListener("keydown", function(e) {
+            let x = document.getElementById(this.id + "autocomplete-list");
+            if (x) x = x.getElementsByTagName("div");
+            if (e.keyCode == 40) { currentFocus++; addActive(x); }
+            else if (e.keyCode == 38) { currentFocus--; addActive(x); }
+            else if (e.keyCode == 13 || e.keyCode == 9) {
+                if (currentFocus > -1) { if (x) { if (e.keyCode == 13) e.preventDefault(); x[currentFocus].click(); } }
+            }
+        });
+        function addActive(x) {
+            if (!x) return false;
+            removeActive(x);
+            if (currentFocus >= x.length) currentFocus = 0;
+            if (currentFocus < 0) currentFocus = (x.length - 1);
+            x[currentFocus].classList.add("autocomplete-active");
+            x[currentFocus].scrollIntoView({ block: "nearest" });
+        }
+        function removeActive(x) { for (let i = 0; i < x.length; i++) { x[i].classList.remove("autocomplete-active"); } }
+        function closeAllLists(elmnt) {
+            var x = document.getElementsByClassName("autocomplete-items");
+            for (var i = 0; i < x.length; i++) { if (elmnt != x[i] && elmnt != inp) { x[i].parentNode.removeChild(x[i]); } }
+        }
+        document.addEventListener("click", function (e) { closeAllLists(e.target); });
+    }
+
+    function fetchSavedInvoicesSilent() {
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        fetch(`${GOOGLE_CLOUD_URL}?action=searchInvoices&query=&fromDate=&toDate=&token=${token}`)
+        .then(res => res.json()).then(data => {
+            if(data.error && data.error.includes("Unauthorized")) return logoutUser();
+            globalSavedInvoices = data;
+            let searchSuggestions = new Set();
+            data.forEach(inv => {
+                if(inv.Invoice_No) searchSuggestions.add(inv.Invoice_No.toString());
+                if(inv.Billed_To) searchSuggestions.add(inv.Billed_To.toString());
+            });
+            globalInvoiceNumbers = Array.from(searchSuggestions);
+            autocomplete(document.getElementById("viewSearchQuery"), globalInvoiceNumbers);
+            
+            populateEditInvoiceDropdown();
+        });
+    }
+
+    function populateEditInvoiceDropdown() {
+        let fDate = new Date(document.getElementById('searchFromDate').value);
+        let tDate = new Date(document.getElementById('searchToDate').value);
+        let select = document.getElementById('editInvoiceSelect');
+        
+        select.innerHTML = '<option value="">Select Invoice</option>';
+
+        if(isNaN(fDate) || isNaN(tDate)) return;
+
+        fDate.setHours(0,0,0,0);
+        tDate.setHours(23,59,59,999);
+
+        let filteredInvoices = globalSavedInvoices.filter(inv => {
+            let invDate = new Date(inv.Date);
+            return invDate >= fDate && invDate <= tDate;
+        });
+
+        filteredInvoices.forEach(inv => {
+            let opt = document.createElement('option');
+            opt.value = inv.Invoice_No;
+            opt.textContent = `${inv.Invoice_No} - ${inv.Billed_To}`;
+            select.appendChild(opt);
+        });
+    }
+
+    function viewSelectedInvoiceFromDropdown() {
+        let invNo = document.getElementById('editInvoiceSelect').value;
+        if(!invNo) return alert("Please select an invoice first!");
+        viewPastInvoice(invNo);
+    }
+
+    function openSelectedInvoiceFromDropdown() {
+        let invNo = document.getElementById('editInvoiceSelect').value;
+        if(!invNo) return alert("Please select an invoice first!");
+        editPastInvoice(invNo);
+    }
+
+    function switchTab(tab) {
+        document.getElementById('tabCreate').classList.remove('active');
+        document.getElementById('tabView').classList.remove('active');
+        document.getElementById('tabBtnCreate').classList.remove('active');
+        document.getElementById('tabBtnView').classList.remove('active');
+        document.getElementById('invoiceDocument').style.display = 'none';
+
+        if(tab === 'create') {
+            document.getElementById('tabCreate').classList.add('active');
+            document.getElementById('tabBtnCreate').classList.add('active');
+            globalEditingInvoiceNo = ""; 
+            globalEditingInvoiceDate = "";
+            document.getElementById('formGstRate').value = "0";
+            document.getElementById('editInvoiceSelect').value = "";
+        } else {
+            document.getElementById('tabView').classList.add('active');
+            document.getElementById('tabBtnView').classList.add('active');
+            if(globalSavedInvoices.length === 0) fetchSavedInvoices();
+            autocomplete(document.getElementById("viewSearchQuery"), globalInvoiceNumbers);
+        }
+    }
+
+    // NEW: Function accepts isTbbMode to check if user clicked the new button
+    function generateBill(isTbbMode = false) {
+        let fDate = document.getElementById('searchFromDate').value;
+        let tDate = document.getElementById('searchToDate').value;
+        let searchParty = document.getElementById('searchParty').value.trim().toUpperCase();
+        let searchRake = document.getElementById('searchRake').value.trim().toUpperCase();
+
+        if(!fDate || !tDate) return alert("Select Date Range!");
+
+        document.getElementById('invoiceDocument').style.display = 'none';
+        
+        let btn = document.getElementById('generateBtn'); 
+        let origBtnText = btn.innerText;
+        btn.innerText = isTbbMode ? "⏳ Fetching T.B.B..." : "⏳ Fetching & Analyzing...";
+
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        fetch(`${GOOGLE_CLOUD_URL}?action=search&type=date&fromDate=${fDate}&toDate=${tDate}&token=${token}`)
+        .then(res => res.json()).then(data => {
+            btn.innerText = origBtnText;
+            if(data.error && data.error.includes("Unauthorized")) return logoutUser();
+
+            let filteredData = data.filter(r => {
+                let sName = r.Sender_Name ? String(r.Sender_Name).toUpperCase() : "";
+                let rName = r.Receiver_Name ? String(r.Receiver_Name).toUpperCase() : "";
+                let paidBy = r.Paid_By ? String(r.Paid_By).toUpperCase() : "";
+                let rakeNo = r.Rake_No ? String(r.Rake_No).toUpperCase() : "";
+
+                let matchParty = false;
+                
+                // NEW: T.B.B Fetch Logic
+                if (isTbbMode) {
+                    if (paidBy.includes("T.B.B") || paidBy.includes("3RD PARTY") || paidBy.includes("TO BE BILLED") || paidBy === "") {
+                        matchParty = true;
+                    }
+                } 
+                // EXISTING: Normal Search Logic
+                else {
+                    if (searchParty === "") {
+                        matchParty = true;
+                    } else {
+                        let isSenderPaying = paidBy.includes("PAID") || paidBy.includes("CONSIGNOR") || paidBy.includes("SENDER");
+                        let isReceiverPaying = paidBy.includes("TO PAY") || paidBy.includes("CONSIGNEE") || paidBy.includes("RECEIVER");
+
+                        if (isSenderPaying && sName.includes(searchParty)) matchParty = true;
+                        else if (isReceiverPaying && rName.includes(searchParty)) matchParty = true;
+                        // TBB will no longer match sender/receiver names in normal search
+                        else if (!isSenderPaying && !isReceiverPaying && paidBy.includes(searchParty) && searchParty !== "") matchParty = true;
+                    }
+                }
+
+                return matchParty && (searchRake === "" || rakeNo.includes(searchRake));
+            });
+
+            if(filteredData.length === 0) {
+                return alert(isTbbMode ? "❌ No 'To Be Billed' records found for this date range!" : "❌ No records found for this criteria!");
+            }
+
+            currentInvoiceData = filteredData.map(r => {
+                let actualWt = Number(r.Total_Weight) || 0;
+                let defaultRate = Number(r.Total_Freight) || 0;
+                let cWt = (r.Charge_Wt_Override !== null && r.Charge_Wt_Override !== undefined) ? Number(r.Charge_Wt_Override) : actualWt;
+                let rt = (r.Rate_Override !== null && r.Rate_Override !== undefined) ? Number(r.Rate_Override) : defaultRate;
+                return { ...r, actualWeight: actualWt, chargeWeight: cWt, rate: rt, amount: cWt * rt };
+            });
+
+            isPreviewMode = false;
+            renderInvoiceDOM();
+        }).catch(e => { alert("Error connecting to server!"); btn.innerText = origBtnText; });
+    }
+
+    function fetchSavedInvoices() {
+        let q = document.getElementById('viewSearchQuery').value; let fD = document.getElementById('viewFromDate').value; let tD = document.getElementById('viewToDate').value;
+        let btn = document.getElementById('searchInvBtn'); btn.innerText = "⏳ Loading...";
+
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        fetch(`${GOOGLE_CLOUD_URL}?action=searchInvoices&query=${q}&fromDate=${fD}&toDate=${tD}&token=${token}`)
+        .then(res => res.json()).then(data => {
+            btn.innerText = "🔍 Search Invoices";
+            if(data.error && data.error.includes("Unauthorized")) return logoutUser();
+            globalSavedInvoices = data;
+
+            let searchSuggestions = new Set();
+            let tbody = document.getElementById('savedInvoicesList'); tbody.innerHTML = "";
+            if(data.length === 0) return tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding:20px; color:var(--danger);">No invoices found!</td></tr>`;
+
+            data.forEach(r => {
+                if(r.Invoice_No) searchSuggestions.add(r.Invoice_No.toString());
+                if(r.Billed_To) searchSuggestions.add(r.Billed_To.toString());
+
+                let localDate = getLocalDateString(r.Date);
+                let formattedDate = localDate.split('-').reverse().join('/');
+
+                tbody.innerHTML += `<tr>
+                    <td><a href="#" style="color:var(--primary); font-weight:bold; text-decoration:underline;" onclick="viewPastInvoice('${r.Invoice_No}')">${r.Invoice_No}</a></td>
+                    <td>${formattedDate}</td>
+                    <td>${r.Billed_To}</td><td class="text-center">${r.Total_Trips}</td><td class="text-right" style="font-weight:bold;">₹ ${r.Grand_Total}</td>
+                    <td class="text-center">
+                        <button class="btn btn-green" style="padding: 6px 10px; font-size:12px; margin-right:5px;" onclick="viewPastInvoice('${r.Invoice_No}')">👁️ View</button>
+                        <button class="btn btn-purple" style="padding: 6px 10px; font-size:12px; margin-right:5px;" onclick="editPastInvoice('${r.Invoice_No}')">✏️ Edit</button>
+                        <button class="btn btn-red" style="padding: 6px 10px; font-size:12px;" onclick="deleteInvoice('${r.Invoice_No}')">🗑️ Del</button>
+                    </td>
+                </tr>`;
+            });
+            globalInvoiceNumbers = Array.from(searchSuggestions);
+            autocomplete(document.getElementById("viewSearchQuery"), globalInvoiceNumbers);
+        });
+    }
+
+    function deleteInvoice(invNo) {
+        if(!confirm(`⚠️ WARNING: Are you sure you want to delete Invoice: ${invNo}? All its trips will become unbilled again.`)) return;
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        fetch(`${GOOGLE_CLOUD_URL}?action=deleteInvoice&invoiceNo=${invNo}&token=${token}`)
+        .then(res => res.json()).then(res => { 
+            if(res.error && res.error.includes("Unauthorized")) return logoutUser();
+            alert("✅ Invoice Deleted!"); fetchSavedInvoices(); populateEditInvoiceDropdown(); 
+        });
+    }
+
+    function viewPastInvoice(invNo) {
+        let meta = globalSavedInvoices.find(i => i.Invoice_No === invNo);
+        if(!meta) return alert("Invoice details not found!");
+
+        document.getElementById('invoiceDocument').style.display = 'none';
+
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        fetch(`${GOOGLE_CLOUD_URL}?action=search&type=invoiceSearch&query=${encodeURIComponent(invNo)}&token=${token}`)
+        .then(res => res.json()).then(data => {
+            if(data.error && data.error.includes("Unauthorized")) return logoutUser();
+            if(data.length === 0) return alert("Trips data not found for this invoice in the cloud!");
+
+            globalEditingInvoiceNo = meta.Invoice_No;
+            globalEditingInvoiceDate = getLocalDateString(meta.Date); 
+            
+            document.getElementById('formGstRate').value = meta.GST_Rate || "0";
+            
+            document.getElementById('searchParty').value = meta.Billed_To;
+            autoFillPartyDetails(); 
+            document.getElementById('searchRake').value = meta.Rake_No || "";
+
+            currentInvoiceData = data.map(r => {
+                let actualWt = Number(r.Total_Weight) || 0;
+                let cWt = (r.Charge_Wt_Override !== null && r.Charge_Wt_Override !== undefined) ? Number(r.Charge_Wt_Override) : actualWt;
+                let rt = (r.Rate_Override !== null && r.Rate_Override !== undefined) ? Number(r.Rate_Override) : (Number(r.Total_Freight) || 0);
+                return { ...r, actualWeight: actualWt, chargeWeight: cWt, rate: rt, amount: cWt * rt, Bill_No: invNo };
+            });
+
+            isPreviewMode = true; 
+            window.scrollTo(0, 0);
+            renderInvoiceDOM();
+        });
+    }
+
+    function editPastInvoice(invNo) {
+        let meta = globalSavedInvoices.find(i => i.Invoice_No === invNo);
+        if(!meta) return alert("Invoice details not found!");
+
+        closeInvoicePreview();
+        
+        globalEditingInvoiceNo = meta.Invoice_No;
+        globalEditingInvoiceDate = getLocalDateString(meta.Date);
+
+        document.getElementById('tabCreate').classList.add('active');
+        document.getElementById('tabBtnCreate').classList.add('active');
+        document.getElementById('tabView').classList.remove('active');
+        document.getElementById('tabBtnView').classList.remove('active');
+
+        document.getElementById('searchParty').value = meta.Billed_To;
+        autoFillPartyDetails(); 
+        document.getElementById('searchRake').value = meta.Rake_No || "";
+        document.getElementById('formGstRate').value = meta.GST_Rate || "0";
+
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        fetch(`${GOOGLE_CLOUD_URL}?action=search&type=invoiceSearch&query=${encodeURIComponent(invNo)}&token=${token}`)
+        .then(res => res.json()).then(data => {
+            if(data.error && data.error.includes("Unauthorized")) return logoutUser();
+            if(data.length === 0) return alert("Trips data not found for this invoice in the cloud!");
+
+            currentInvoiceData = data.map(r => {
+                let actualWt = Number(r.Total_Weight) || 0;
+                let cWt = (r.Charge_Wt_Override !== null && r.Charge_Wt_Override !== undefined) ? Number(r.Charge_Wt_Override) : actualWt;
+                let rt = (r.Rate_Override !== null && r.Rate_Override !== undefined) ? Number(r.Rate_Override) : (Number(r.Total_Freight) || 0);
+                return { ...r, actualWeight: actualWt, chargeWeight: cWt, rate: rt, amount: cWt * rt, Bill_No: invNo };
+            });
+
+            isPreviewMode = false; 
+            window.scrollTo(0, 0);
+            renderInvoiceDOM();
+        }).catch(e => { alert("Error loading invoice!"); });
+    }
+
+    function renderInvoiceDOM() {
+        let isCreatingNew = (globalEditingInvoiceNo === "");
+
+        if (isCreatingNew) {
+            let today = new Date(); let offset = today.getTimezoneOffset() * 60000;
+            let localISOTime = (new Date(today - offset)).toISOString().split('T')[0];
+            
+            document.getElementById('prInvNo').value = generateFinancialYearInvoiceNumberStr();
+            document.getElementById('printInvNo').innerText = document.getElementById('prInvNo').value;
+            
+            document.getElementById('prInvDate').value = localISOTime;
+            updatePrintDate(localISOTime);
+        } else {
+            document.getElementById('prInvNo').value = globalEditingInvoiceNo;
+            document.getElementById('printInvNo').innerText = globalEditingInvoiceNo;
+            
+            document.getElementById('prInvDate').value = globalEditingInvoiceDate;
+            updatePrintDate(globalEditingInvoiceDate);
+        }
+
+        let fRake = document.getElementById('searchRake').value || "";
+        document.getElementById('prRake').value = fRake;
+        document.getElementById('printRake').innerText = fRake || "N/A";
+
+        let pName = document.getElementById('searchParty').value || "";
+        let pAdd = document.getElementById('formBilledAddress').value || "";
+        let pGst = document.getElementById('formBilledGst').value || "";
+        
+        document.getElementById('prPartyNameInput').value = pName;
+        document.getElementById('prPartyAddressInput').value = pAdd;
+        document.getElementById('prPartyGstInput').value = pGst;
+        
+        document.getElementById('prPartyName').innerText = pName || "CASH / TO BILL";
+        document.getElementById('prPartyAddress').innerText = pAdd || "N/A";
+        document.getElementById('prPartyGst').innerText = pGst || "N/A";
+
+        let tbody = document.getElementById('invTableBody'); tbody.innerHTML = "";
+        let setupPanel = document.querySelector('.setup-panel');
+
+        if(isPreviewMode) {
+            document.getElementById('colSelect').style.display = 'none';
+            document.getElementById('savePrintBtn').style.display = 'none';
+            document.getElementById('onlyPrintBtn').style.display = 'inline-block';
+            
+            document.getElementById('billGstRate').style.display = 'none';
+            document.getElementById('viewGstRate').style.display = 'inline-block';
+            document.getElementById('viewGstRate').innerText = document.getElementById('formGstRate').value + "%";
+
+            document.getElementById('prInvNo').readOnly = true;
+            document.getElementById('prInvDate').readOnly = true;
+            document.getElementById('prRake').readOnly = true;
+            document.getElementById('prInvNo').style.border = "none";
+            document.getElementById('prInvDate').style.border = "none";
+            document.getElementById('prRake').style.border = "none";
+            
+            document.getElementById('prPartyNameInput').style.display = 'none';
+            document.getElementById('prPartyAddressInput').style.display = 'none';
+            document.getElementById('prPartyGstInput').style.display = 'none';
+            
+            setupPanel.style.display = 'flex'; 
+        } else {
+            document.getElementById('colSelect').style.display = 'table-cell';
+            document.getElementById('savePrintBtn').style.display = 'inline-block';
+            document.getElementById('onlyPrintBtn').style.display = 'none';
+
+            document.getElementById('billGstRate').style.display = 'inline-block';
+            document.getElementById('billGstRate').value = document.getElementById('formGstRate').value;
+            document.getElementById('viewGstRate').style.display = 'none';
+
+            document.getElementById('prInvNo').readOnly = false;
+            document.getElementById('prInvDate').readOnly = false;
+            document.getElementById('prRake').readOnly = false;
+            document.getElementById('prInvNo').style.border = "1px dashed #94a3b8";
+            document.getElementById('prInvDate').style.border = "1px dashed #94a3b8";
+            document.getElementById('prRake').style.border = "1px dashed #94a3b8";
+            
+            document.getElementById('prPartyNameInput').style.display = 'block';
+            document.getElementById('prPartyAddressInput').style.display = 'block';
+            document.getElementById('prPartyGstInput').style.display = 'inline-block';
+            
+            setupPanel.style.display = 'flex';
+        }
+
+        currentInvoiceData.forEach((row, i) => {
+            let rowBillNo = row.Bill_No ? String(row.Bill_No).trim() : "";
+            let isBilledToCurrent = (!isCreatingNew && rowBillNo === globalEditingInvoiceNo);
+            let isBilledToOther = (rowBillNo !== "" && rowBillNo !== "-" && !isBilledToCurrent);
+            let isUnbilled = (rowBillNo === "" || rowBillNo === "-");
+
+            let highlightClass = "";
+            let chkHtml = "";
+
+            if(isBilledToOther) {
+                highlightClass = "billed-row-highlight";
+                chkHtml = `<td class="text-center hide-on-print" title="Locked in Bill: ${rowBillNo}" style="font-size:18px;">🔒</td>`;
+            } else if (isPreviewMode) {
+                chkHtml = ``;
+            } else {
+                let chkState = (isBilledToCurrent || (isUnbilled && isCreatingNew)) ? "checked" : "";
+                chkHtml = `<td class="text-center hide-on-print"><input type="checkbox" id="chk_${i}" style="transform: scale(1.4); accent-color: var(--primary);" onchange="updateTotals()" ${chkState}></td>`;
+            }
+
+            let billedBadge = "";
+            if (isBilledToOther) {
+                billedBadge = `<span class="hide-on-print"><br><small style="color:#dc2626; font-weight:bold;">Bill No: ${rowBillNo}</small></span>`;
+            } else if (isBilledToCurrent && !isPreviewMode) {
+                billedBadge = `<span class="hide-on-print"><br><small style="color:var(--success); font-weight:bold;">Unlocked (Current)</small></span>`;
+            }
+
+            let cwHtml = (isPreviewMode || isBilledToOther)
+                ? `<strong style="${isBilledToOther?'color:#dc2626;':'color:var(--primary);'}">${row.chargeWeight}</strong>`
+                : `<input type="number" step="0.01" class="edit-input no-print" id="cw_${i}" value="${row.chargeWeight}" oninput="updateRowCalc(${i})">
+                   <span class="show-on-print" id="print_cw_${i}">${row.chargeWeight}</span>`;
+
+            let rtHtml = (isPreviewMode || isBilledToOther)
+                ? `<strong style="${isBilledToOther?'color:#dc2626;':'color:var(--primary);'}">${row.rate}</strong>`
+                : `<input type="number" step="0.01" class="edit-input no-print" id="rt_${i}" value="${row.rate}" oninput="updateRowCalc(${i})">
+                   <span class="show-on-print" id="print_rt_${i}">${row.rate}</span>`;
+
+            let biltyLink = `<a href="javascript:void(0)" onclick="openBiltyPreview(${i})" style="color:var(--primary); font-weight:bold; text-decoration:underline;">${row.Bilty_No}</a>`;
+            let formattedDate = getLocalDateString(row.Date).split('-').reverse().join('/');
+
+            let tr = `<tr id="row_${i}" class="${highlightClass}">
+                ${chkHtml}
+                <td class="text-center">${i + 1}</td>
+                <td>${formattedDate}</td>
+                <td style="cursor:pointer;" title="Click to View Full Details">${biltyLink}${billedBadge}</td>
+                <td>${row.Truck_No}</td>
+                <td>${row.From_Loc} - ${row.To_Loc}</td>
+                <td class="text-right">${row.actualWeight} T</td>
+                <td class="text-right" style="${!isPreviewMode && !isBilledToOther ? 'background:#e0f2fe;' : ''}">${cwHtml}</td>
+                <td class="text-right" style="${!isPreviewMode && !isBilledToOther ? 'background:#e0f2fe;' : ''}">${rtHtml}</td>
+                <td class="text-right"><strong><span id="amt_${i}">${row.amount.toFixed(2)}</span></strong></td>
+            </tr>`;
+            tbody.innerHTML += tr;
+        });
+
+        document.getElementById('invoiceDocument').style.display = 'block';
+        updateTotals();
+    }
+
+    function closeInvoicePreview() {
+        document.getElementById('invoiceDocument').style.display = 'none';
+        if (isPreviewMode) switchTab('view');
+    }
+
+    function updateRowCalc(index) {
+        if(isPreviewMode) return;
+        let cw = parseFloat(document.getElementById(`cw_${index}`).value) || 0;
+        let rt = parseFloat(document.getElementById(`rt_${index}`).value) || 0;
+        let amt = cw * rt;
+        document.getElementById(`amt_${index}`).innerText = amt.toFixed(2);
+
+        let pCw = document.getElementById(`print_cw_${index}`); if(pCw) pCw.innerText = cw;
+        let pRt = document.getElementById(`print_rt_${index}`); if(pRt) pRt.innerText = rt;
+
+        currentInvoiceData[index].chargeWeight = cw; currentInvoiceData[index].rate = rt; currentInvoiceData[index].amount = amt;
+        updateTotals();
+    }
+
+    function updateTotals() {
+        let subTotal = 0; let totalWt = 0; let selectedTrips = 0;
+
+        currentInvoiceData.forEach((row, i) => {
+            let checkbox = document.getElementById(`chk_${i}`);
+            let isChecked = isPreviewMode ? true : (checkbox && checkbox.checked);
+            let trElement = document.getElementById(`row_${i}`);
+
+            if(isChecked) {
+                subTotal += row.amount; totalWt += row.chargeWeight; selectedTrips++;
+                if(trElement) trElement.classList.remove("no-print-row");
+            } else {
+                if(trElement) trElement.classList.add("no-print-row");
+            }
+        });
+
+        document.getElementById('sumTrips').innerText = selectedTrips;
+        document.getElementById('sumWeight').innerText = totalWt.toFixed(3);
+        document.getElementById('sumSubTotal').innerText = subTotal.toFixed(2);
+
+        let gstPercent = parseFloat(document.getElementById('formGstRate').value) || 0;
+        document.getElementById('printGstRate').innerText = gstPercent + "%";
+        
+        let gstAmount = subTotal * (gstPercent / 100);
+        let grandTotal = subTotal + gstAmount;
+
+        document.getElementById('sumGst').innerText = gstAmount.toFixed(2);
+        document.getElementById('sumGrandTotal').innerText = grandTotal.toFixed(2);
+
+        let invNoStr = document.getElementById('prInvNo').value || 'Draft';
+        let dateStr = document.getElementById('printInvDate').innerText;
+        
+        let partyStr = document.getElementById('prPartyNameInput').value || 'CASH / TO BILL';
+        let partyAddStr = document.getElementById('prPartyAddressInput').value || 'N/A';
+        let partyGstStr = document.getElementById('prPartyGstInput').value || 'N/A';
+
+        let qrText = `NAVYA ROADLINES\nHead Office: Raipur (C.G)\n-----------------\n`;
+        qrText += `Billed To: ${partyStr}\nAddress: ${partyAddStr}\nGSTIN: ${partyGstStr}\n`;
+        qrText += `Inv No: ${invNoStr}\nDate: ${dateStr}\n-----------------\nTRIPS:\n`;
+
+        currentInvoiceData.forEach((row, i) => {
+            let checkbox = document.getElementById(`chk_${i}`);
+            let isChecked = isPreviewMode ? true : (checkbox && checkbox.checked);
+            if(isChecked) {
+                qrText += `${row.Bilty_No} | ${row.Truck_No} | ${row.From_Loc}-${row.To_Loc} | ${row.chargeWeight}T | Rs ${row.rate} | Rs ${row.amount.toFixed(2)}\n`;
+            }
+        });
+
+        qrText += `-----------------\nTotal Wt: ${totalWt.toFixed(3)} T\nGrand Total: Rs ${grandTotal.toFixed(2)}`;
+        
+        let encodedData = encodeURIComponent(qrText);
+        let qrImg = document.getElementById('invoiceQRCode');
+        
+        if(selectedTrips > 0) {
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodedData}`;
+            qrImg.style.display = 'block';
+        } else {
+            qrImg.style.display = 'none';
+        }
+    }
+
+    function saveAndPrintBill() {
+        let newInvNo = document.getElementById('prInvNo').value.trim();
+        let newInvDate = document.getElementById('prInvDate').value;
+        let newRakeNo = document.getElementById('prRake').value.trim();
+
+        if(!newInvNo) { return alert("Please enter an Invoice Number in the preview."); }
+
+        if (newInvNo !== globalEditingInvoiceNo && globalEditingInvoiceNo !== "") {
+            let isDuplicate = globalSavedInvoices.some(inv => String(inv.Invoice_No).trim() === newInvNo);
+            if (isDuplicate) {
+                let confirmOverwrite = confirm(`🚨 WARNING: Invoice No. "${newInvNo}" already exists in the database!\n\nIf you click OK, the existing invoice will be OVERWRITTEN.\nClick Cancel to keep your current invoice number.`);
+                if (!confirmOverwrite) { return; }
+            }
+        }
+
+        let biltyUpdates = [];
+        let removedBilties = [];
+
+        currentInvoiceData.forEach((row, i) => {
+            let checkbox = document.getElementById(`chk_${i}`);
+            if (checkbox && checkbox.checked) {
+                biltyUpdates.push({ Bilty_No: row.Bilty_No.toString(), Charge_Wt: row.chargeWeight, Rate: row.rate });
+            } else if (checkbox && !checkbox.checked && row.Bill_No === globalEditingInvoiceNo && globalEditingInvoiceNo !== "") {
+                removedBilties.push(row.Bilty_No.toString());
+            }
+        });
+
+        if(biltyUpdates.length === 0) return alert("Select at least one trip!");
+
+        let btn = document.getElementById('savePrintBtn'); 
+        let originalText = btn.innerText;
+        btn.innerText = "⏳ Saving to Cloud...";
+
+        let token = sessionStorage.getItem('harshAuthToken'); 
+        
+        let payload = {
+            action: "saveInvoice",
+            token: token, 
+            Original_Invoice_No: globalEditingInvoiceNo,
+            Invoice_No: newInvNo,
+            Invoice_Date: newInvDate,
+            Billed_To: document.getElementById('prPartyNameInput').value.trim() || "CASH / TO BILL",
+            Party_Address: document.getElementById('prPartyAddressInput').value.trim(),
+            Party_GST: document.getElementById('prPartyGstInput').value.trim(),
+            Total_Trips: document.getElementById('sumTrips').innerText,
+            Total_Weight: document.getElementById('sumWeight').innerText,
+            Sub_Total: document.getElementById('sumSubTotal').innerText,
+            GST_Rate: document.getElementById('formGstRate').value,
+            GST_Amount: document.getElementById('sumGst').innerText,
+            Grand_Total: document.getElementById('sumGrandTotal').innerText,
+            Rake_No: newRakeNo,
+            Bilty_Updates: biltyUpdates,
+            Removed_Bilties: removedBilties
+        };
+
+        document.getElementById('printInvNo').innerText = newInvNo;
+        document.getElementById('printRake').innerText = newRakeNo;
+        updatePrintDate(newInvDate);
+
+        fetch(GOOGLE_CLOUD_URL, { method: "POST", body: JSON.stringify(payload) })
+        .then(res => res.json()).then(res => {
+            if(res.error && res.error.includes("Unauthorized")) return logoutUser();
+            
+            document.getElementById('savePrintBtn').style.display = 'none';
+            document.getElementById('onlyPrintBtn').style.display = 'inline-block';
+            globalEditingInvoiceNo = ""; 
+            
+            window.print();
+        })
+        .catch(e => { 
+            alert("Error saving invoice! You can still print."); 
+            btn.innerText = originalText; 
+            window.print(); 
+        });
+    }
+</script>
+</body>
+</html>
